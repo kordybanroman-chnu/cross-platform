@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import co.touchlab.kermit.Logger
+import androidx.compose.runtime.LaunchedEffect
 
 import crossplatform.composeapp.generated.resources.Res
 import crossplatform.composeapp.generated.resources.compose_multiplatform
@@ -30,7 +32,14 @@ import crossplatform.composeapp.generated.resources.compose_multiplatform
 @Preview
 fun App(onExit: () -> Unit = {}) {
     MaterialTheme {
+        val dateTimeManager = remember { DateTimeManagerImpl() }
         var menuExpanded by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            val currentTime = dateTimeManager.getCurrentTime()
+            val timeZone = dateTimeManager.getCurrentTimeZone()
+            Logger.i { "Додаток запущено! Поточний час: $currentTime, Зона: $timeZone" }
+        }
 
         Scaffold(
             topBar = {
