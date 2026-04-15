@@ -47,6 +47,7 @@ kotlin {
             implementation(libs.kermit)
             implementation(libs.kotlinx.datetime)
             implementation(libs.voyager.navigator)
+            implementation(libs.material.icons.extended)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

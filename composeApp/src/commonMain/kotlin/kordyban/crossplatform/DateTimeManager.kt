@@ -8,6 +8,7 @@ import kotlinx.datetime.toLocalDateTime
 interface DateTimeManager {
     fun getCurrentTime(): LocalDateTime
     fun getCurrentTimeZone(): TimeZone
+    fun getAvailableZoneIds(): List<String>
 }
 
 class DateTimeManagerImpl : DateTimeManager {
@@ -17,5 +18,9 @@ class DateTimeManagerImpl : DateTimeManager {
 
     override fun getCurrentTimeZone(): TimeZone {
         return TimeZone.currentSystemDefault()
+    }
+
+    override fun getAvailableZoneIds(): List<String> {
+        return TimeZone.availableZoneIds.toList()
     }
 }

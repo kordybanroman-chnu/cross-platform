@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -40,6 +41,19 @@ class MainScreen(val onExit: () -> Unit) : Screen {
             ) {
                 Button(onClick = { navigator.push(ComponentsScreen()) }) {
                     Text("Відкрити UI Компоненти")
+                }
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Button(onClick = { navigator.push(ComponentsScreen()) }) {
+                        Text("Відкрити UI Компоненти")
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(onClick = { navigator.push(TimezoneScreen()) }) {
+                        Text("Відкрити Таймзони (Лаба 4)")
+                    }
                 }
             }
         }
