@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import co.touchlab.kermit.Logger
 
 class TimezoneScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -24,9 +26,7 @@ class TimezoneScreen : Screen {
 
         var selectedTabIndex by remember { mutableStateOf(0) }
         val tabs = listOf("Часові зони", "Пошук зустрічі")
-
         var selectedZones by remember { mutableStateOf(listOf<String>()) }
-
         var showZoneDialog by remember { mutableStateOf(false) }
         var showResultDialog by remember { mutableStateOf(false) }
 
@@ -55,7 +55,13 @@ class TimezoneScreen : Screen {
             },
             floatingActionButton = {
                 if (selectedTabIndex == 0) {
-                    FloatingActionButton(onClick = { showZoneDialog = true }) {
+                    FloatingActionButton(
+                        onClick = {
+                            Logger.d { "Opening Add Timezone dialog" }
+                            showZoneDialog = true
+                        },
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ) {
                         Icon(Icons.Default.Add, contentDescription = "Додати зону")
                     }
                 }
@@ -64,21 +70,27 @@ class TimezoneScreen : Screen {
             Box(modifier = Modifier.fillMaxSize().padding(paddingValues).padding(16.dp)) {
                 if (selectedTabIndex == 0) {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Card(modifier = Modifier.fillMaxWidth()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text("Ваша поточна зона:", style = MaterialTheme.typography.labelMedium)
-                                Text(dateTimeManager.getCurrentTimeZone().id, style = MaterialTheme.typography.titleMedium)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(dateTimeManager.getCurrentTimeZone().id, style = MaterialTheme.typography.titleMedium)
+                                }
                             }
                         }
 
                         Text("Вибрані зони:", style = MaterialTheme.typography.titleMedium)
-                        LazyColumn {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(selectedZones) { zone ->
-                                Text(
-                                    text = zone,
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
-                                )
-                                HorizontalDivider()
+                                Card(modifier = Modifier.fillMaxWidth()) {
+                                    Text(text = zone, modifier = Modifier.padding(16.dp))
+                                }
                             }
                         }
                     }
@@ -89,14 +101,14 @@ class TimezoneScreen : Screen {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Виберіть інтервал зустрічі", style = MaterialTheme.typography.titleMedium)
-
                         CustomTimeSelector(label = "Початок", hour = startHour) { startHour = it }
-
                         CustomTimeSelector(label = "Кінець", hour = endHour) { endHour = it }
-
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        Button(onClick = { showResultDialog = true }) {
+                        Button(onClick = {
+                            Logger.i { "Executed meeting search: $startHour:00 - $endHour:00" }
+                            showResultDialog = true
+                        }) {
                             Text("Пошук підходящого часу")
                         }
                     }
@@ -104,11 +116,11 @@ class TimezoneScreen : Screen {
             }
 
             if (showZoneDialog) {
-                AlertDialog(
+                PlatformAlertDialog(
                     onDismissRequest = { showZoneDialog = false },
-                    title = { Text("Виберіть часову зону") },
-                    text = {
-                        LazyColumn(modifier = Modifier.fillMaxHeight(0.5f)) {
+                    title = "Виберіть часову зону",
+                    content = {
+                        LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
                             items(dateTimeManager.getAvailableZoneIds()) { zone ->
                                 Text(
                                     text = zone,
@@ -116,6 +128,7 @@ class TimezoneScreen : Screen {
                                         .fillMaxWidth()
                                         .clickable {
                                             if (!selectedZones.contains(zone)) {
+                                                Logger.d { "Selected new timezone: $zone" }
                                                 selectedZones = selectedZones + zone
                                             }
                                             showZoneDialog = false
@@ -132,10 +145,10 @@ class TimezoneScreen : Screen {
             }
 
             if (showResultDialog) {
-                AlertDialog(
+                PlatformAlertDialog(
                     onDismissRequest = { showResultDialog = false },
-                    title = { Text("Результат пошуку") },
-                    text = {
+                    title = "Результат пошуку",
+                    content = {
                         Text("Заплановано зустріч з $startHour:00 до $endHour:00.\n\nВраховуючи ваші вибрані зони (${selectedZones.size} шт.), цей час є прийнятним для зустрічі.")
                     },
                     confirmButton = {
